@@ -1,0 +1,39 @@
+# Célula 1: Instalar
+!pip install coqui-tts
+
+
+# Célula 2: Patch no lugar CERTO
+import os
+os.environ["COQUI_TOS_AGREED"] = "1"  # ← é TOS mesmo, não TTS
+
+import torch
+
+# Patch aplicado no módulo do Tortoise, que é onde o erro ocorre
+import TTS.tts.layers.tortoise.autoregressive as _ar
+
+_original_isin = torch.isin
+
+def _patched_isin(elements=None, test_elements=None, *args, **kwargs):
+    return _original_isin(elements, test_elements, *args, **kwargs)
+
+# Substitui a referência usada dentro do módulo
+_ar.isin = _patched_isin
+
+# Célula 3: Carregar modelo
+from TTS.api import TTS
+
+tts = TTS(model_name="tts_models/multilingual/multi-dataset/xtts_v2",
+          progress_bar=False).to("cuda")
+
+# Célula 4: Gerar
+tts.tts_to_file(
+    text="Texto é qualquer manifestação da linguagem que transmite uma mensagem, construída com o objetivo de estabelecer comunicação entre um emissor e um receptor. Ele não se limita à escrita e pode ser formado por palavras, imagens, gestos ou sons, desde que faça sentido dentro de um contexto",
+    file_path="voz_gerada.wav",
+    speaker_wav="referencia.ogg",
+    language="pt"
+)
+
+from TTS.api import TTS
+
+tts = TTS(model_name="tts_models/multilingual/multi-dataset/xtts_v2",
+          progress_bar=False).to('cuda')
